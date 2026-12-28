@@ -4,7 +4,9 @@ A shelf of skills, each merged from the best public ones on its topic. They stay
 
 ## Use it
 
-Install once per machine:
+With [Stephen's project template](https://github.com/stephenclau/claude-project-template), there is nothing to install. Its machine install links this repo into `~/.claude/skills` and updates it when a session starts.
+
+Without it, install once per machine:
 
 ```bash
 claude plugin marketplace add stephenclau/skill-shelf
