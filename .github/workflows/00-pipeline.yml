@@ -1,0 +1,127 @@
+# Runs 02 to 10 in order. The numbered files hold the steps.
+# Source checks run in parallel, then one image is built and scanned, then that same image ships.
+name: "00. Pipeline"
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: "17 13 * * 1"
+  # 08 starts this on the release PR. GitHub would otherwise wait for a click.
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pipeline-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      public: ${{ steps.detect.outputs.public }}
+      languages: ${{ steps.detect.outputs.languages }}
+      image: ${{ steps.detect.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          [ "$private" = false ] && echo "public=true" >> "$GITHUB_OUTPUT" || echo "public=false" >> "$GITHUB_OUTPUT"
+          scripts/detect.sh >> "$GITHUB_OUTPUT"
+
+  # Stage 1: source checks, all in parallel
+  tests:
+    uses: ./.github/workflows/02-tests.yml
+    secrets:
+      CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+  secrets:
+    uses: ./.github/workflows/03-secrets.yml
+  codeql:
+    needs: detect
+    if: ${{ needs.detect.outputs.public == 'true' }}
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/04-codeql.yml
+    with:
+      languages: ${{ needs.detect.outputs.languages }}
+  osv:
+    uses: ./.github/workflows/05-osv.yml
+  owasp:
+    uses: ./.github/workflows/06-owasp.yml
+
+  # Stage 2: build once and scan the result
+  image:
+    needs: [detect, tests, secrets, codeql, osv, owasp]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    uses: ./.github/workflows/07-build-scan.yml
+    with:
+      image: ${{ needs.detect.outputs.image == 'true' }}
+
+  # The one check that branch protection requires from this pipeline. CodeQL may be skipped.
+  gate:
+    needs: [detect, tests, secrets, codeql, osv, owasp, image]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && needs.image.result == 'success' }}
+        run: |
+          echo "All checks passed: $PASSED"
+          [ "$PASSED" = true ]
+
+  # GitHub ignores runs that 08 starts when it counts required checks, so record the
+  # real result on the commit. Release branches only.
+  report:
+    needs: gate
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release-please--') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.gate.result == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context=gate \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  # Stage 3: default branch only
+  release:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' }}
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    uses: ./.github/workflows/08-release.yml
+  ship:
+    needs: [detect, release]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.created == 'true' }}
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/09-ship.yml
+    with:
+      image: ${{ needs.detect.outputs.image == 'true' }}
+      tag: ${{ needs.release.outputs.tag }}
+      version: ${{ needs.release.outputs.version }}
+      dockerhub-user: ${{ vars.DOCKERHUB_USERNAME }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+  pages:
+    needs: [detect, gate]
+    if: ${{ !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' && needs.detect.outputs.public == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/10-pages.yml

@@ -1,0 +1,22 @@
+name: "05. OSV dependency scan"
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  osv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan dependency files with Google OSV
+        env:
+          VERSION: 2.8.1
+          SHA256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+        run: |
+          curl -sSfLo /tmp/osv "https://github.com/google/osv-scanner/releases/download/v${VERSION}/osv-scanner_linux_amd64"
+          echo "${SHA256}  /tmp/osv" | sha256sum --check
+          chmod +x /tmp/osv
+          /tmp/osv scan source --recursive --allow-no-lockfiles .

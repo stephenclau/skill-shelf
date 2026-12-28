@@ -1,0 +1,44 @@
+name: "08. Release"
+on:
+  workflow_call:
+    outputs:
+      created:
+        value: ${{ jobs.release.outputs.created }}
+      tag:
+        value: ${{ jobs.release.outputs.tag }}
+      version:
+        value: ${{ jobs.release.outputs.version }}
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      # Opens or updates the release PR. Tags a release only after Stephen merges it.
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        id: release
+        with:
+          target-branch: ${{ github.ref_name }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      # GitHub holds checks on PRs that a workflow opens until someone clicks approve.
+      # Starting them directly is allowed, so Stephen only has to approve the merge.
+      - name: Start the checks on the release PR
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
+        run: |
+          workflows="repos/$GITHUB_REPOSITORY/actions/workflows"
+          gh api -X POST "$workflows/00-pipeline.yml/dispatches" -f ref="$BRANCH"
+          gh api -X POST "$workflows/01-pr-rules.yml/dispatches" -f ref="$BRANCH"

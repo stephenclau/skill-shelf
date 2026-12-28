@@ -1,0 +1,49 @@
+name: "10. GitHub Pages"
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Publishes the README as the home page, plus docs/ and the changelog. Nothing else.
+      - name: Collect the site
+        run: |
+          mkdir site
+          cp README.md site/index.md
+          cp -R docs site/docs
+          if [ -f CHANGELOG.md ]; then cp CHANGELOG.md site/; fi
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./site
+          destination: ./_site
+      # A new name per attempt, so "Re-run failed jobs" doesn't clash with the first upload.
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: github-pages-${{ github.run_attempt }}
+      # GitHub sometimes can't find an upload it just accepted, so wait and try once more.
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deploy
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: ${{ steps.deploy.outcome == 'failure' }}
+        run: sleep 45
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: retry
+        if: ${{ steps.deploy.outcome == 'failure' }}
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

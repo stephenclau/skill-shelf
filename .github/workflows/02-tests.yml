@@ -1,0 +1,44 @@
+name: "02. Tests and coverage"
+on:
+  workflow_call:
+    secrets:
+      CODACY_PROJECT_TOKEN:
+        required: false
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: scripts/check.sh
+      - name: Publish traceability matrix
+        if: always()
+        run: cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-evidence
+          path: reports/
+      - name: Send coverage to Codacy
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          VERSION: 14.1.4
+          SHA256: b3f557fe5217308df9fc0829bbca4ce211d3f62daef0a5203a9768b63ca1b70f
+        run: |
+          if [ -z "$CODACY_PROJECT_TOKEN" ]; then
+            echo "::notice::No CODACY_PROJECT_TOKEN, so coverage was not sent to Codacy"
+            exit 0
+          fi
+          curl -sSfLo /tmp/codacy "https://github.com/codacy/codacy-coverage-reporter/releases/download/${VERSION}/codacy-coverage-reporter-linux"
+          echo "${SHA256}  /tmp/codacy" | sha256sum --check
+          chmod +x /tmp/codacy
+          /tmp/codacy report --commit-uuid "$COMMIT" -r reports/coverage.xml

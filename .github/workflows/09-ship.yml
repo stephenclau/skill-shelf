@@ -1,0 +1,51 @@
+name: "09. Ship"
+on:
+  workflow_call:
+    inputs:
+      image: { type: boolean, required: true }
+      tag: { type: string, required: true }
+      version: { type: string, required: true }
+      dockerhub-user: { type: string, required: false }
+    secrets:
+      DOCKERHUB_TOKEN:
+        required: false
+permissions:
+  contents: read
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate
+          path: /tmp/out
+      - name: Push the scanned image to GHCR and Docker Hub
+        if: ${{ inputs.image }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HUB_USER: ${{ inputs.dockerhub-user }}
+          HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          repo=${GITHUB_REPOSITORY,,}
+          targets=("ghcr.io/$repo")
+          skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          if [ -n "$HUB_USER" ] && [ -n "$HUB_TOKEN" ]; then
+            skopeo login docker.io --username "$HUB_USER" --password-stdin <<< "$HUB_TOKEN"
+            targets+=("docker.io/${HUB_USER,,}/${repo#*/}")
+          else
+            echo "::warning::Docker Hub skipped: set DOCKERHUB_USERNAME and DOCKERHUB_TOKEN"
+          fi
+          scripts/ship.sh /tmp/out/image.tar "$VERSION" "${targets[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Attach both SBOMs to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" /tmp/out/sbom.cyclonedx.json /tmp/out/sbom.spdx.json --clobber

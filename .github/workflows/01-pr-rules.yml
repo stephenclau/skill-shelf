@@ -1,0 +1,59 @@
+name: "01. PR rules"
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+  # 08 starts this on the release PR.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pr-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$NUMBER" ]; then
+            NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" --jq '.[0].number // empty')
+          fi
+          [ -n "$NUMBER" ] || { echo "No open PR for this branch"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '
+            "title=\(.title)", "base=\(.base.sha)",
+            "rewrite=\([.labels[].name] | index("approved-rewrite") != null)"' >> "$GITHUB_OUTPUT"
+      - name: Check the title
+        env:
+          TITLE: ${{ steps.pr.outputs.title }}
+        run: python3 scripts/pr_title.py "$TITLE"
+      - name: Stop mass deletions
+        if: ${{ steps.pr.outputs.rewrite != 'true' }}
+        env:
+          BASE: ${{ steps.pr.outputs.base }}
+        run: scripts/mass_delete.sh "$BASE"
+
+  # GitHub ignores runs that 08 starts when it counts required checks, so record the
+  # real result on the commit. Release branches only.
+  report:
+    needs: pr-rules
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release-please--') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.pr-rules.result == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context=pr-rules \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
