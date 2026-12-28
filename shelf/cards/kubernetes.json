@@ -1,0 +1,34 @@
+{
+  "name": "kubernetes",
+  "topic": "Infrastructure",
+  "does": "Kubernetes manifests, Helm charts, cluster security and GitOps",
+  "pick_when": [
+    "The project deploys to a Kubernetes cluster, such as EKS, GKE, AKS or k3s",
+    "It writes a Helm chart, or uses Argo CD or Flux"
+  ],
+  "skip_when": [
+    "Kubernetes was considered and turned down, or is only a maybe for later",
+    "It runs on Docker Compose, ECS, Lambda or a single server",
+    "It only creates the cluster itself, with Terraform"
+  ],
+  "needs": [
+    "kubectl, and helm if it uses charts",
+    "A cluster to test against"
+  ],
+  "sources": [
+    {
+      "repo": "wshobson/agents",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Seth Hobson",
+      "license_file": "licenses/wshobson-agents.txt",
+      "merged": [
+        "plugins/kubernetes-operations/skills/k8s-manifest-generator/SKILL.md",
+        "plugins/kubernetes-operations/skills/k8s-security-policies/SKILL.md",
+        "plugins/kubernetes-operations/skills/helm-chart-scaffolding/SKILL.md",
+        "plugins/kubernetes-operations/skills/gitops-workflow/SKILL.md"
+      ]
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

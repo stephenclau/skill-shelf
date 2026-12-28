@@ -1,93 +1,57 @@
-# Claude Project Template
+# Skill shelf
 
-Stephen Lau's personal template for Claude Code projects. Not affiliated with Anthropic.
+A shelf of skills, each merged from the best public ones on its topic. They stay on the shelf until a project needs one.
 
-Every new code project starts here, with the rules, tests, scans and releases already wired.
+## Use it
 
-## 🚀 Start a project
-
-**One time per machine,** in WSL or Linux:
+Install once per machine:
 
 ```bash
-cd ~/claude-project-template && git switch main && git pull && global/install.sh
+claude plugin marketplace add stephenclau/skill-shelf
+claude plugin install skill-shelf@skill-shelf
 ```
 
-**Then just ask.** Start a Claude Code session in `~/projects` and say "spin up a new repo for X". Claude creates the repo from this template, protects it, and asks what you want the end result to be.
+Then, once a project is planned, in that project:
 
-**Your rules stay current by themselves.** The install links your home folder to one clone of this repo, which updates whenever a Claude session starts. Cloud sessions fetch the latest rules from GitHub.
+```
+/skill-shelf:pick
+```
 
-| When you change | Who gets it | When |
+Or name a file: `/skill-shelf:pick docs/plan.md`. Claude reads the plan, shows a shortlist with your own words as the reason for each, says what it left out and what the shelf is missing, and waits. After your yes, it copies those skills into `.claude/skills/` and writes the reasons into `CLAUDE.md`. Commit them, and cloud sessions get them too.
+
+## On the shelf
+
+| Skill | Covers | Merged from |
 |---|---|---|
-| Rules, delete guard, permissions, skills | Every project on the machine | Next session after you merge |
-| Rules | Cloud sessions | Next session after you merge |
-| Workflows, scripts, GitHub settings | New projects only | When they are created |
+| `app-security` | Threat modelling, hardening and security review for an app or API | addyosmani/agent-skills, wshobson/agents |
+| `github-actions` | GitHub Actions workflows that deploy, promote, release and roll back | addyosmani/agent-skills, wshobson/agents |
+| `incident-response` | Runbooks, live incidents, on-call handover and postmortems | wshobson/agents |
+| `kubernetes` | Kubernetes manifests, Helm charts, cluster security and GitOps | wshobson/agents |
+| `mcp-server` | Designing, building and evaluating an MCP server | anthropics/skills |
+| `observability` | Logs, metrics, traces, dashboards, alerts and SLOs | addyosmani/agent-skills, wshobson/agents |
+| `python-service` | Structure, settings, errors, async, tests and packaging for Python services and libraries | wshobson/agents |
+| `terraform-aws` | Terraform or OpenTofu for AWS: IAM, modules, state, tests, plan and apply | antonbabenko/terraform-skill |
+| `web-frontend` | Distinctive, accessible, responsive pages and app interfaces | anthropics/skills, addyosmani/agent-skills |
 
-Without Claude: `~/.claude/skills/new-repo/new-repo.sh my-app --public "What it does"`
+Each skill carries a `NOTICE.md` with links to the exact versions it came from, and the licences.
 
-## 🏗️ Pipeline
+## Add to it
 
-`00-pipeline.yml` runs the steps below. Nothing ships unless every check passes, and the image that ships is the one that was scanned.
+```
+/skill-shelf:stock docker images
+```
 
-| Step | Stage | What it does |
-|---|---|---|
-| 01 | Every PR | Check the title, stop mass deletions |
-| 02 | Source checks, in parallel | Tests, traceability, coverage to Codacy |
-| 03 | | Secrets in the full git history (gitleaks) |
-| 04 | | Static analysis (CodeQL, public repos) |
-| 05 | | Dependency CVEs (Google OSV) |
-| 06 | | OWASP Top 10 rules (Semgrep) |
-| 07 | Build | Build one image, scan it with Trivy, write CycloneDX and SPDX SBOMs |
-| 08 | Release | Open the release PR, tag it once you merge |
-| 09 | Ship | Push the scanned image to GHCR and Docker Hub, attach the SBOMs |
-| 10 | Docs | Publish the README, `docs/` and changelog to GitHub Pages (public repos) |
+Run it in a clone of this repo. It finds sources, checks licences and safety, merges, writes the card and adds sample plans.
 
-Images build when there is a `Dockerfile` in the root. Without one, the scans still run and the SBOMs cover the source. To add a step, create the next numbered file and call it from `00-pipeline.yml`.
+## When it picks wrong
 
-## 🔑 Settings per repo
+1. Add the plan to `evals/` with the answer you wanted. Take out real names first, because this repo is meant to be public.
+2. Change that skill's card in `shelf/cards/`, usually a `skip_when` line.
+3. Run `skills/pick/shelf.py build`, then `scripts/eval.sh`.
 
-| Name | Type | Needed for |
-|---|---|---|
-| `DOCKERHUB_USERNAME` | Variable | Docker Hub |
-| `DOCKERHUB_TOKEN` | Secret | Docker Hub |
-| `CODACY_PROJECT_TOKEN` | Secret | Coverage. Add the repo at codacy.com first, which also turns on its code quality checks |
+## Limits
 
-All of these are optional. Without them, the pipeline skips that part and says so.
-
-Release PRs need no token and no click to start their checks: step 08 starts them. GitHub may still show an **Approve workflows to run** button for its own duplicate runs. Ignore it.
-
-## 🔓 Public or private
-
-| | Public | Private, free GitHub plan |
-|---|---|---|
-| Branch and tag protection | Yes | No |
-| CodeQL | Yes | No |
-| GitHub Pages | Yes | No |
-| Codacy | Free | Paid |
-| Everything else | Yes | Yes |
-
-## 🛟 If something tries to wipe the code
-
-Each layer catches what the one before it misses.
-
-| Layer | Where | What it stops |
-|---|---|---|
-| 1 | Claude guard, on your machine | Common delete and force-push commands |
-| 2 | GitHub, work branches | Force pushes, so a pushed commit can't be overwritten |
-| 3 | GitHub, `pr-rules` check | PRs that delete more than a quarter of the files |
-| 4 | GitHub, default branch | Deletion, force pushes and anything that skips a PR |
-| 5 | GitHub, release tags | Deleting or moving a `v*` tag |
-
-A pushed commit survives a local wipe, so push often. Work that was never pushed isn't covered. A work branch can still be deleted, because merged branches are cleaned up automatically. The release-please and Dependabot branches allow force pushes, because those bots rebuild them.
-
-## 🔕 CVEs you can't fix
-
-Trivy ignores CVEs that have no fix yet, so an unpatched Debian base won't block you. OSV reports every one. To accept one, add it to `osv-scanner.toml` with a reason and an `ignoreUntil` date.
-
-## 🧱 Limits
-
-- The Claude guard catches common delete commands, not every one. The GitHub rules above are the backstop, and only exist after `scripts/setup-repo.sh` has run.
-- Anyone with admin rights on the repo can change those rules, including Claude if it is signed in as you.
-- In other projects, `.claude/how-stephen-works.md` is a fallback for cloud sessions that can't reach GitHub. Edit the rules here, not there.
-- Tests run Python out of the box. Other languages need a line in `scripts/check.sh` that writes JUnit XML to `reports/`.
-- Images are built for linux/amd64 only.
-- Dependabot updates the pinned actions. The versions of gitleaks, OSV, Trivy, Semgrep and the Codacy uploader are set inside the workflow files and need updating by hand.
+- A project gets a copy. When the shelf improves, projects that already have the skill don't change.
+- The shelf holds text only, no scripts.
+- `scripts/eval.sh` uses your Claude account. It runs each of the 10 plans once unless you ask for more.
+- This repo uses Stephen's project template. How the pipeline works: [docs/pipeline.md](docs/pipeline.md)

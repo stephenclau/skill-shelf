@@ -12,7 +12,10 @@ IDs 001 to 099 belong to the template. Start project requirements at REQ-101.
 | REQ-005 | The pipeline detects the languages and Dockerfile in the repo |
 | REQ-006 | GitHub blocks history loss on branches and release tags, even if the Claude guard is bypassed |
 | REQ-010 | Cloud sessions load the latest rules, or the repo's copy when GitHub can't be reached |
-| REQ-011 | A merged change to the rules, guard, skills or permissions reaches the machine at the next session |
-| REQ-007 | One request creates a repo that is personalized, pushed and protected, with no manual steps |
-| REQ-008 | The global install adds the rules, guard and skill without losing existing settings |
 | REQ-009 | Checks on a release PR start without a click or a token |
+| REQ-101 | Every skill on the shelf has a card that says when a project should and shouldn't get it |
+| REQ-102 | The index and the credits always match the cards |
+| REQ-103 | The shelf holds only text, from sources whose licences allow merging, with credit kept |
+| REQ-104 | A project gets only the skills that were approved, with the reason in CLAUDE.md, and nothing of its own is overwritten |
+| REQ-105 | Skills on the shelf never load by themselves |
+| REQ-106 | The picker can be tested against sample plans with known answers, including plans that need no skill |

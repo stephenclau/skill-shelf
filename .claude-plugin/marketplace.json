@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "skill-shelf",
+  "description": "Stephen's skill shelf.",
+  "owner": {
+    "name": "stephenclau"
+  },
+  "plugins": [
+    {
+      "name": "skill-shelf",
+      "source": "./",
+      "description": "A shelf of merged skills. Reads your planning conversation, picks the few that fit, and copies only those into the project."
+    }
+  ]
+}

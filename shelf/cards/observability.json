@@ -1,0 +1,43 @@
+{
+  "name": "observability",
+  "topic": "Operations",
+  "does": "Logs, metrics, traces, dashboards, alerts and SLOs",
+  "pick_when": [
+    "The project adds or fixes logging, metrics, tracing, dashboards or alerts",
+    "It builds a service other people depend on, and the plan says someone must be able to see how it is doing",
+    "It sets reliability targets"
+  ],
+  "skip_when": [
+    "It is a script, a static site or a tool with one user",
+    "Monitoring exists and the work is writing runbooks or reviewing an outage. That is incident-response"
+  ],
+  "needs": [
+    "A place to send telemetry, such as Grafana, CloudWatch or Datadog"
+  ],
+  "sources": [
+    {
+      "repo": "addyosmani/agent-skills",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Addy Osmani",
+      "license_file": "licenses/addyosmani-agent-skills.txt",
+      "merged": [
+        "skills/observability-and-instrumentation/SKILL.md"
+      ]
+    },
+    {
+      "repo": "wshobson/agents",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Seth Hobson",
+      "license_file": "licenses/wshobson-agents.txt",
+      "merged": [
+        "plugins/observability-monitoring/skills/slo-implementation/SKILL.md",
+        "plugins/observability-monitoring/skills/prometheus-configuration/SKILL.md",
+        "plugins/observability-monitoring/skills/distributed-tracing/SKILL.md",
+        "plugins/observability-monitoring/skills/grafana-dashboards/SKILL.md"
+      ]
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

@@ -1,0 +1,45 @@
+{
+  "name": "app-security",
+  "topic": "Security",
+  "does": "Threat modelling, hardening and security review for an app or API",
+  "pick_when": [
+    "The project builds something that takes input from people or systems outside your control",
+    "It has logins, permissions, payments, file uploads or webhooks",
+    "It stores personal, health or financial data",
+    "It feeds untrusted text to an LLM or acts on what the LLM says"
+  ],
+  "skip_when": [
+    "It is a static site, a personal script or a tool only its author runs",
+    "The only security work is the scanning that the project template already does",
+    "The project audits or writes about security and builds no app"
+  ],
+  "needs": [],
+  "sources": [
+    {
+      "repo": "addyosmani/agent-skills",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Addy Osmani",
+      "license_file": "licenses/addyosmani-agent-skills.txt",
+      "merged": [
+        "skills/security-and-hardening/SKILL.md"
+      ],
+      "copied": {
+        "references/hardening-patterns.md": "skills/security-and-hardening/references/hardening-patterns.md",
+        "references/security-checklist.md": "references/security-checklist.md"
+      },
+      "changed": "Links and skill names point to this skill."
+    },
+    {
+      "repo": "wshobson/agents",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Seth Hobson",
+      "license_file": "licenses/wshobson-agents.txt",
+      "merged": [
+        "plugins/security-scanning/skills/stride-analysis-patterns/SKILL.md"
+      ]
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

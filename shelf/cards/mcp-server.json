@@ -1,0 +1,35 @@
+{
+  "name": "mcp-server",
+  "topic": "AI tools",
+  "does": "Designing, building and evaluating an MCP server",
+  "pick_when": [
+    "The project builds an MCP server, a connector, or tools that Claude or another agent will call"
+  ],
+  "skip_when": [
+    "It only uses MCP servers that already exist",
+    "It builds an ordinary API that people or programs call"
+  ],
+  "needs": [
+    "Python or Node",
+    "An account or test key for the service it wraps"
+  ],
+  "sources": [
+    {
+      "repo": "anthropics/skills",
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Anthropic, PBC",
+      "license_file": "licenses/anthropics-skills.txt",
+      "merged": [
+        "skills/mcp-builder/SKILL.md"
+      ],
+      "copied": {
+        "references/mcp_best_practices.md": "skills/mcp-builder/reference/mcp_best_practices.md",
+        "references/python_mcp_server.md": "skills/mcp-builder/reference/python_mcp_server.md",
+        "references/node_mcp_server_v2.md": "skills/mcp-builder/reference/node_mcp_server_v2.md"
+      },
+      "changed": "One link to a guide that is not included here was reworded. The source's evaluation scripts are left out."
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

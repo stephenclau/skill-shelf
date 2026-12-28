@@ -1,0 +1,41 @@
+{
+  "name": "terraform-aws",
+  "topic": "Infrastructure",
+  "does": "Terraform or OpenTofu for AWS: IAM, modules, state, tests, plan and apply",
+  "pick_when": [
+    "The project creates or changes AWS resources with Terraform or OpenTofu",
+    "It moves hand-built AWS resources into code",
+    "It refactors Terraform modules or state"
+  ],
+  "skip_when": [
+    "It uses CDK, CloudFormation, Bicep or Pulumi instead",
+    "The cloud is Azure or Google only",
+    "It only reads Terraform files, for example as audit evidence"
+  ],
+  "needs": [
+    "Terraform or OpenTofu",
+    "An AWS role to plan with"
+  ],
+  "sources": [
+    {
+      "repo": "antonbabenko/terraform-skill",
+      "commit": "f5a195992d84c8fb075b0176d666967cd07d2081",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2026 Anton Babenko",
+      "license_file": "licenses/antonbabenko-terraform-skill.txt",
+      "merged": [
+        "skills/terraform-skill/SKILL.md"
+      ],
+      "copied": {
+        "references/state-management.md": "skills/terraform-skill/references/state-management.md",
+        "references/code-patterns.md": "skills/terraform-skill/references/code-patterns.md",
+        "references/module-patterns.md": "skills/terraform-skill/references/module-patterns.md",
+        "references/testing-frameworks.md": "skills/terraform-skill/references/testing-frameworks.md",
+        "references/security-compliance.md": "skills/terraform-skill/references/security-compliance.md",
+        "references/ci-cd-workflows.md": "skills/terraform-skill/references/ci-cd-workflows.md"
+      },
+      "changed": "state-management.md: two CI examples apply the reviewed plan file instead of using -auto-approve. security-compliance.md: the piped install script is replaced by a pointer to the signed packages. All: links to sections of the original SKILL.md now point to this one."
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

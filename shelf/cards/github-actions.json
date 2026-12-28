@@ -1,0 +1,43 @@
+{
+  "name": "github-actions",
+  "topic": "Delivery",
+  "does": "GitHub Actions workflows that deploy, promote, release and roll back",
+  "pick_when": [
+    "The project deploys somewhere from GitHub: a cloud, a cluster, a server or an app store",
+    "It needs staging and production, approval gates, OIDC or a rollback job",
+    "Changing or repairing workflows is itself the work"
+  ],
+  "skip_when": [
+    "It only needs tests, scans, releases, image builds or GitHub Pages. The project template already does those",
+    "CI runs somewhere else, such as GitLab or Jenkins",
+    "It only reads workflow files as evidence"
+  ],
+  "needs": [
+    "Admin access to the repo for environments and approval rules"
+  ],
+  "sources": [
+    {
+      "repo": "addyosmani/agent-skills",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Addy Osmani",
+      "license_file": "licenses/addyosmani-agent-skills.txt",
+      "merged": [
+        "skills/ci-cd-and-automation/SKILL.md"
+      ]
+    },
+    {
+      "repo": "wshobson/agents",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Seth Hobson",
+      "license_file": "licenses/wshobson-agents.txt",
+      "merged": [
+        "plugins/cicd-automation/skills/deployment-pipeline-design/SKILL.md",
+        "plugins/cicd-automation/skills/github-actions-templates/SKILL.md",
+        "plugins/cicd-automation/skills/secrets-management/SKILL.md"
+      ]
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

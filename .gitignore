@@ -16,3 +16,4 @@ dist/
 *.tfstate.*
 .terraform/
 .claude/settings.local.json
+evals/results/

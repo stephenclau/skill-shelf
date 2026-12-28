@@ -1,0 +1,44 @@
+{
+  "name": "web-frontend",
+  "topic": "Frontend",
+  "does": "Distinctive, accessible, responsive pages and app interfaces",
+  "pick_when": [
+    "The project has pages or screens people will look at: a site, web app, dashboard or landing page",
+    "It is a redesign or an accessibility fix"
+  ],
+  "skip_when": [
+    "The only output is an API, a command line tool, documents or infrastructure",
+    "The screens are Grafana dashboards. That is observability",
+    "It is a native mobile or desktop app"
+  ],
+  "needs": [
+    "A browser Claude can take screenshots with"
+  ],
+  "sources": [
+    {
+      "repo": "anthropics/skills",
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Anthropic, PBC",
+      "license_file": "licenses/anthropics-skills.txt",
+      "merged": [
+        "skills/frontend-design/SKILL.md"
+      ]
+    },
+    {
+      "repo": "addyosmani/agent-skills",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Addy Osmani",
+      "license_file": "licenses/addyosmani-agent-skills.txt",
+      "merged": [
+        "skills/frontend-ui-engineering/SKILL.md"
+      ],
+      "copied": {
+        "references/accessibility-checklist.md": "references/accessibility-checklist.md"
+      },
+      "changed": "The sentence naming other skills now names this one."
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "incident-response",
+  "topic": "Operations",
+  "does": "Runbooks, live incidents, on-call handover and postmortems",
+  "pick_when": [
+    "The project produces runbooks, an on-call process, an escalation plan or postmortems",
+    "Someone will be on call for what it builds",
+    "It reviews an outage that already happened"
+  ],
+  "skip_when": [
+    "It only needs metrics, logs or alerts. That is observability",
+    "Nobody is on call and an outage would only annoy its owner"
+  ],
+  "needs": [
+    "The names or roles of who gets called, from you"
+  ],
+  "sources": [
+    {
+      "repo": "wshobson/agents",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Seth Hobson",
+      "license_file": "licenses/wshobson-agents.txt",
+      "merged": [
+        "plugins/incident-response/skills/incident-runbook-templates/SKILL.md",
+        "plugins/incident-response/skills/on-call-handoff-patterns/SKILL.md",
+        "plugins/incident-response/skills/postmortem-writing/SKILL.md"
+      ]
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

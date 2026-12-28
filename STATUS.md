@@ -1,9 +1,9 @@
 # Status
 
-**Complete:** 0%  **Updated:** YYYY-MM-DD
+**Complete:** 80%  **Updated:** 2026-12-27
 
 | Why it's incomplete | Waiting on | Stuck on | Need from Stephen |
 |---|---|---|---|
-| Not started | | | Agree on the end result |
+| The picker's choices haven't been scored by a live Claude | A signed-in machine | | Run `scripts/eval.sh` once |
 
-**Next step:**
+**Next step:** run the sample plans and tune the cards where a pick is wrong.

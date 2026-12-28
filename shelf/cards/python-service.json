@@ -1,0 +1,32 @@
+{
+  "name": "python-service",
+  "topic": "Languages",
+  "does": "Structure, settings, errors, async, tests and packaging for Python services and libraries",
+  "pick_when": [
+    "The project builds a Python API, web backend, worker, bot or library that will be kept running or maintained"
+  ],
+  "skip_when": [
+    "Python is one short script or a notebook",
+    "Python only appears in the checks that came with the project template",
+    "What it builds is an MCP server. The mcp-server skill covers Python for that"
+  ],
+  "needs": [
+    "uv"
+  ],
+  "sources": [
+    {
+      "repo": "wshobson/agents",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Seth Hobson",
+      "license_file": "licenses/wshobson-agents.txt",
+      "merged": [
+        "plugins/python-development/skills/python-project-structure/SKILL.md",
+        "plugins/python-development/skills/python-configuration/SKILL.md",
+        "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+        "plugins/python-development/skills/python-anti-patterns/SKILL.md"
+      ]
+    }
+  ],
+  "reviewed": "2026-12-27"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "skill-shelf",
+  "description": "A shelf of merged skills. Reads your planning conversation, picks the few that fit, and copies only those into the project.",
+  "author": {
+    "name": "stephenclau"
+  }
+}
