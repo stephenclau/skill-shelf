@@ -27,6 +27,10 @@ What makes the picker choose well:
 4. **"None" is a good answer**, and gaps are reported instead of filled with something close.
 5. **Sample plans with known answers**, so a change to a card can be measured.
 
+## When the shelf has no match
+
+The picker looks in this order: the shelf, then other public skill repos, then its own judgment. A public skill is read in full, licence-checked and shown to Stephen before it's installed. A need that keeps coming back is worth stocking.
+
 ## Growing it
 
 The picker reads the index, one line per skill, then only the cards that might match. At several hundred skills, split the index by topic.
