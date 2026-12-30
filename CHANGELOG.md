@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/stephenclau/skill-shelf/compare/v0.1.0...v0.2.0) (2026-12-30)
+
+
+### Features
+
+* bring the template to every project ([#4](https://github.com/stephenclau/skill-shelf/issues/4)) ([1131738](https://github.com/stephenclau/skill-shelf/commit/1131738414eb9a154d8b1dd95b0b47845a41357af640486571cfd6647744f892))
+
 ## 0.1.0 (2026-12-28)
 
 
