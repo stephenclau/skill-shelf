@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/stephenclau/skill-shelf/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* search the plugin directory when the shelf has no match ([#6](https://github.com/stephenclau/skill-shelf/issues/6)) ([a8ebcda](https://github.com/stephenclau/skill-shelf/commit/a8ebcdaf299417f9bcd366e43a2284b19873028315b2616a3c0110f7bfd8c392))
+
 ## [0.2.0](https://github.com/stephenclau/skill-shelf/compare/v0.1.0...v0.2.0) (2026-12-30)
 
 
