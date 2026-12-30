@@ -23,14 +23,16 @@ Then, once a project is planned, in that project:
 
 Or name a file: `/skill-shelf:pick docs/plan.md`. Claude reads the plan, shows a shortlist with your own words as the reason for each, says what it left out and what the shelf is missing, and waits. After your yes, it copies those skills into `.claude/skills/` and writes the reasons into `CLAUDE.md`. Commit them, and cloud sessions get them too.
 
+When the shelf has nothing for a job, it looks in the Claude plugin directory, then in other public skill repos, and only then uses its own judgment. You turn plugins on yourself.
+
 ## What every new project gets
 
 A new Claude project starts with no repos. Account plugins still load in its threads, so this one brings the template along:
 
 | Part | How | Where it reaches |
 |---|---|---|
-| Global rules, fixed skill rule, how to start a repo | `hooks/cloud-start.sh` fetches them from the template on GitHub when a session starts | Cloud threads and sessions |
-| The same, on request | `/skill-shelf:start` | The project chat too, where the hook may not run |
+| Global rules, fixed skill rule, how to start a repo | `hooks/cloud-start.sh` fetches them from the template on GitHub when a session starts | The project chat, cloud threads and sessions |
+| The same, on request | `/skill-shelf:start` | Any session where the hook didn't run |
 | The picker | `/skill-shelf:pick` | Everywhere the plugin loads |
 
 The text stays in [claude-project-template](https://github.com/stephenclau/claude-project-template). Change it there and the next session has it. On a machine with the template installed, the hook does nothing.

@@ -157,3 +157,11 @@ def test_grader_accepts_only_the_right_answer(case):
     spare = next(name for name in CARDS if name not in names)
     for answer in (f"**Picks:** {', '.join([*names, spare])}", "**Picks:**", f"I thought about {good}"):
         assert not pattern.search(answer), answer
+
+
+@pytest.mark.req("REQ-108")
+def test_the_picker_looks_elsewhere_in_a_fixed_order():
+    text = (ROOT / "skills/pick/SKILL.md").read_text(encoding="utf-8")
+    step = text.split("\n## 3. Look elsewhere for what's missing\n")[1].split("\n## ")[0]
+    places = ["**First, the Claude plugin directory.**", "**Then other public skill repos.**", "use your own judgment for that job"]
+    assert sorted(places, key=step.index) == places

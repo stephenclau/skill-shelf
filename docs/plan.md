@@ -29,7 +29,7 @@ What makes the picker choose well:
 
 ## When the shelf has no match
 
-The picker looks in this order: the shelf, then other public skill repos, then its own judgment. A public skill is read in full, licence-checked and shown to Stephen before it's installed. A need that keeps coming back is worth stocking.
+The picker looks in this order: the shelf, then the Claude plugin directory, then other public skill repos, then its own judgment. A plugin is offered, and Stephen turns it on. A public skill is read in full, licence-checked and shown to Stephen before it's installed. A need that keeps coming back is worth stocking.
 
 ## Growing it
 

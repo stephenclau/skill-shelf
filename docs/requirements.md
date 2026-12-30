@@ -20,3 +20,4 @@ IDs 001 to 099 belong to the template. Start project requirements at REQ-101.
 | REQ-105 | Skills on the shelf never load by themselves |
 | REQ-106 | The picker can be tested against sample plans with known answers, including plans that need no skill |
 | REQ-107 | Every cloud session gets Stephen's rules, template and skill rule, even in a project with no repos |
+| REQ-108 | When the shelf has no match, the picker looks in the Claude plugin directory, then other public skill repos, and only then uses its own judgment |
