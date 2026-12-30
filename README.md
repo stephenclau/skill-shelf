@@ -6,7 +6,9 @@ A shelf of skills, each merged from the best public ones on its topic. They stay
 
 With [Stephen's project template](https://github.com/stephenclau/claude-project-template), there is nothing to install. Its machine install links this repo into `~/.claude/skills` and updates it when a session starts.
 
-Without it, install once per machine:
+For cloud sessions, add this repo once to your Claude account: [Customize > Plugins](https://claude.ai/customize/plugins), **Add**, **Add marketplace**, `stephenclau/skill-shelf`, then turn on **Sync automatically**. Every new project then has it, with no repos to add.
+
+Without the template, install once per machine:
 
 ```bash
 claude plugin marketplace add stephenclau/skill-shelf
@@ -20,6 +22,18 @@ Then, once a project is planned, in that project:
 ```
 
 Or name a file: `/skill-shelf:pick docs/plan.md`. Claude reads the plan, shows a shortlist with your own words as the reason for each, says what it left out and what the shelf is missing, and waits. After your yes, it copies those skills into `.claude/skills/` and writes the reasons into `CLAUDE.md`. Commit them, and cloud sessions get them too.
+
+## What every new project gets
+
+A new Claude project starts with no repos. Account plugins still load in its threads, so this one brings the template along:
+
+| Part | How | Where it reaches |
+|---|---|---|
+| Global rules, fixed skill rule, how to start a repo | `hooks/cloud-start.sh` fetches them from the template on GitHub when a session starts | Cloud threads and sessions |
+| The same, on request | `/skill-shelf:start` | The project chat too, where the hook may not run |
+| The picker | `/skill-shelf:pick` | Everywhere the plugin loads |
+
+The text stays in [claude-project-template](https://github.com/stephenclau/claude-project-template). Change it there and the next session has it. On a machine with the template installed, the hook does nothing.
 
 ## On the shelf
 
@@ -54,6 +68,6 @@ Run it in a clone of this repo. It finds sources, checks licences and safety, me
 ## Limits
 
 - A project gets a copy. When the shelf improves, projects that already have the skill don't change.
-- The shelf holds text only, no scripts.
+- The shelf holds text only, no scripts. The plugin itself runs one script when a cloud session starts, to fetch the template's text.
 - `scripts/eval.sh` uses your Claude account. It runs each of the 10 plans once unless you ask for more.
 - This repo uses Stephen's project template. How the pipeline works: [docs/pipeline.md](docs/pipeline.md)
