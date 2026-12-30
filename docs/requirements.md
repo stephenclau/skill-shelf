@@ -19,3 +19,4 @@ IDs 001 to 099 belong to the template. Start project requirements at REQ-101.
 | REQ-104 | A project gets only the skills that were approved, with the reason in CLAUDE.md, and nothing of its own is overwritten |
 | REQ-105 | Skills on the shelf never load by themselves |
 | REQ-106 | The picker can be tested against sample plans with known answers, including plans that need no skill |
+| REQ-107 | Every cloud session gets Stephen's rules, template and skill rule, even in a project with no repos |

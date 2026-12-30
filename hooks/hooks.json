@@ -1,0 +1,14 @@
+{
+  "description": "In cloud sessions, load Stephen's rules and project template, whatever repos the project has",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/cloud-start.sh", "rules"], "timeout": 15 },
+          { "type": "command", "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/cloud-start.sh", "template"], "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}

@@ -130,7 +130,7 @@ def test_a_refused_install_changes_nothing(tmp_path, pairs, problem):
 
 @pytest.mark.req("REQ-105")
 def test_only_the_shelf_tools_load_by_themselves():
-    assert {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")} == {"pick", "stock"}
+    assert {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")} == {"pick", "start", "stock"}
     assert not list((ROOT / ".claude").glob("skills/*"))
     plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
     entry, = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))["plugins"]
